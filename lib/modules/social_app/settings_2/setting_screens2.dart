@@ -28,18 +28,18 @@ class SettingsScreen2 extends StatelessWidget {
         }
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
             leading: IconButton(
-              icon: Icon(Icons.arrow_back),
+              icon: Icon(Icons.arrow_back, color: Theme.of(context).iconTheme.color),
               onPressed: () {
                 Navigator.pop(context);
               },
             ),
-            title: Text('Profile'),
-            backgroundColor: Colors.white,
+            title: Text('Profile', style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             elevation: 0,
-            foregroundColor: Colors.black,
+            foregroundColor: Theme.of(context).textTheme.bodyLarge?.color,
           ),
           body: SingleChildScrollView(
             child: Padding(
@@ -57,7 +57,7 @@ class SettingsScreen2 extends StatelessWidget {
                               padding: EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(16),
-                                color: Colors.white,
+                                color: Theme.of(context).cardColor,
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
@@ -66,7 +66,7 @@ class SettingsScreen2 extends StatelessWidget {
                                   fit: BoxFit.cover,
                                   height: 300,
                                   width: 300,
-                                  errorBuilder: (context, error, stackTrace) => Icon(Icons.error),
+                                  errorBuilder: (context, error, stackTrace) => Icon(Icons.error, color: Theme.of(context).iconTheme.color),
                                 ),
                               ),
                             ),
@@ -87,13 +87,16 @@ class SettingsScreen2 extends StatelessWidget {
                       ),
                       child: CircleAvatar(
                         radius: 70,
-                        backgroundColor: Colors.white,
-                        child: CircleAvatar(
-                          radius: 64,
-                          backgroundImage: (userModel?.image != null && userModel!.image!.isNotEmpty)
-                              ? NetworkImage(userModel!.image!)
-                              : AssetImage('assets/images/icon chat.png') as ImageProvider,
-                        ),
+                        backgroundColor: Theme.of(context).cardColor,
+                        child: (userModel?.image != null && userModel!.image!.isNotEmpty)
+                            ? CircleAvatar(
+                                radius: 64,
+                                backgroundImage: NetworkImage(userModel!.image!),
+                              )
+                            : CircleAvatar(
+                                radius: 64,
+                                child: Icon(Icons.person, size: 64),
+                              ),
                       ),
                     ),
                   ),
@@ -103,7 +106,7 @@ class SettingsScreen2 extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 24,
-                        color: Colors.black,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -111,7 +114,7 @@ class SettingsScreen2 extends StatelessWidget {
                   Text(
                     userModel?.bio ?? 'Application Developer Fci',
                     style: TextStyle(
-                      color: Colors.grey[700],
+                      color: Theme.of(context).textTheme.bodyMedium?.color,
                       fontSize: 16,
                       fontWeight: FontWeight.w400,
                     ),
@@ -121,10 +124,10 @@ class SettingsScreen2 extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                      _buildStat('80', 'Image'),
-                      _buildStat('10', 'Video'),
-                      _buildStat('65', 'Friends'),
-                      _buildStat('18', 'Group'),
+                      _buildStat(context, '80', 'Image'),
+                      _buildStat(context, '10', 'Video'),
+                      _buildStat(context, '65', 'Friends'),
+                      _buildStat(context, '18', 'Group'),
                     ],
                   ),
                   SizedBox(height: 32),
@@ -168,7 +171,7 @@ class SettingsScreen2 extends StatelessWidget {
     );
   }
 
-  Widget _buildStat(String value, String label) {
+  Widget _buildStat(BuildContext context, String value, String label) {
     return Column(
       children: [
         Text(
@@ -176,14 +179,14 @@ class SettingsScreen2 extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 20,
-            color: Colors.black,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
           ),
         ),
         SizedBox(height: 4),
         Text(
           label,
           style: TextStyle(
-            color: Colors.grey[700],
+            color: Theme.of(context).textTheme.bodyMedium?.color,
             fontSize: 14,
           ),
         ),

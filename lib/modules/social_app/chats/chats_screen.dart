@@ -44,9 +44,41 @@ class ChatsScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20.0),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 25.0,
-            backgroundImage: NetworkImage('${model.image}'),
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) => Dialog(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: Theme.of(context).cardColor,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        model.image ?? '',
+                        fit: BoxFit.cover,
+                        height: 300,
+                        width: 300,
+                        errorBuilder: (context, error, stackTrace) => Icon(Icons.error, color: Theme.of(context).iconTheme.color),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+            child: CircleAvatar(
+              radius: 25.0,
+              backgroundImage: (model.image != null && model.image!.isNotEmpty)
+                  ? NetworkImage(model.image!)
+                  : null,
+              child: (model.image == null || model.image!.isEmpty)
+                  ? Icon(Icons.person)
+                  : null,
+            ),
           ),
           SizedBox(width: 15.0),
           Text('${model.name}'),

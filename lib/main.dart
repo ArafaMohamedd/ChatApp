@@ -6,6 +6,7 @@ import 'package:chatnew/core/utils/widgets/cubit/states.dart';
 import 'package:chatnew/features/on%20Boarding/presentation/on_boarding_view.dart';
 import 'package:chatnew/layout/cubit/cubit.dart';
 import 'package:chatnew/layout/social_layout.dart';
+import 'package:chatnew/modules/social_app/loading_screen/loading.dart';
 import 'package:chatnew/modules/social_app/setting_1/setting_screen1.dart';
 import 'package:chatnew/modules/social_app/settings_2/setting_screens2.dart';
 import 'package:chatnew/modules/social_app/social_register/social_register_screen.dart';
@@ -13,11 +14,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'firebase_options.dart';
 import 'modules/social_app/social_login/social_login_screen.dart';
 import 'modules/social_app/setting_1/online_screen.dart';
 import 'modules/social_app/setting_1/about_screen.dart';
 import 'modules/social_app/setting_1/profile_photo_screen.dart';
+import 'core/utils/theme_cubit.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,7 +55,7 @@ void main() async {
     print('Starting with OnBoardingView - no user logged in'); // Debug print
   }
 
-  runApp(MyApp(startWidget: OnBoardingView()));
+  runApp(MyApp(startWidget: LoadingScreen()));
 }
 
 class MyApp extends StatelessWidget {
@@ -73,21 +76,36 @@ class MyApp extends StatelessWidget {
           }
           return cubit;
         }),
+        BlocProvider(create: (BuildContext context) => ThemeCubit()),
       ],
-      child: BlocConsumer<AppCubit, AppStates>(
-        listener: (context, state) {},
-        builder: (context, state) {
-          return MaterialApp(
-            theme: ThemeData(fontFamily: 'Poppins'),
-            debugShowCheckedModeBanner: false,
-            home: startWidget,
-            routes: {
-              '/online': (context) => OnlineScreen(),
-              '/about': (context) => AboutScreen(),
-              '/profile_photo': (context) => ProfilePhotoScreen(),
+      child: ShowCaseWidget(
+        builder: Builder(
+          builder: (context) => BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, themeMode) {
+              return MaterialApp(
+                theme: ThemeData(
+                  fontFamily: 'Poppins',
+                  brightness: Brightness.light,
+                  primarySwatch: Colors.blue,
+                ),
+                darkTheme: ThemeData(
+                  fontFamily: 'Poppins',
+                  brightness: Brightness.dark,
+                  primarySwatch: Colors.blue,
+                  scaffoldBackgroundColor: Colors.black,
+                ),
+                themeMode: themeMode,
+                debugShowCheckedModeBanner: false,
+                home: startWidget,
+                routes: {
+                  '/online': (context) => OnlineScreen(),
+                  '/about': (context) => AboutScreen(),
+                  '/profile_photo': (context) => ProfilePhotoScreen(),
+                },
+              );
             },
-          );
-        },
+          ),
+        ),
       ),
     );
   }

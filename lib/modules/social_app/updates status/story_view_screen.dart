@@ -126,7 +126,12 @@ class _StoryViewScreenState extends State<StoryViewScreen> {
                   ),
                   // صورة المستخدم
                   CircleAvatar(
-                    backgroundImage: NetworkImage(widget.userImage),
+                    backgroundImage: (widget.userImage != null && widget.userImage.isNotEmpty)
+                        ? NetworkImage(widget.userImage)
+                        : null,
+                    child: (widget.userImage == null || widget.userImage.isEmpty)
+                        ? Icon(Icons.person)
+                        : null,
                   ),
                   SizedBox(width: 10),
                   // اسم المستخدم ووقت الرفع

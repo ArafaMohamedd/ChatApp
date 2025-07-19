@@ -16,7 +16,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -31,13 +31,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               onlineValue = value;
             });
           }),
-          Divider(height: 1, thickness: 1, color: Colors.grey),
+          Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor),
           _buildPopupItem(context, 'Profile photo', profilePhotoValue, (value) {
             setState(() {
               profilePhotoValue = value;
             });
           }),
-          Divider(height: 1, thickness: 1, color: Colors.grey),
+          Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor),
           _buildPopupItem(context, 'About', aboutValue, (value) {
             setState(() {
               aboutValue = value;
@@ -50,7 +50,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
 
   Widget _buildPopupItem(BuildContext context, String title, String selectedValue, ValueChanged<String> onSelected) {
     return Container(
-      color: Colors.grey[200],
+      color: Theme.of(context).cardColor,
       child: ListTile(
         title: Text(title),
         trailing: PopupMenuButton<String>(
@@ -63,8 +63,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(selectedValue, style: TextStyle(color: Colors.grey)),
-              Icon(Icons.arrow_drop_down, color: Colors.grey, size: 22),
+              Text(selectedValue, style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color)),
+              Icon(Icons.arrow_drop_down, color: Theme.of(context).iconTheme.color, size: 22),
             ],
           ),
         ),

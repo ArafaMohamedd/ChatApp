@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'privacy_screen.dart';
 import 'chats_screen.dart';
 import 'package:chatnew/layout/cubit/cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:chatnew/core/utils/theme_cubit.dart';
 
 class SettingsScreen1 extends StatelessWidget {
   const SettingsScreen1({super.key});
@@ -13,17 +15,20 @@ class SettingsScreen1 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: const Text(
+        title: Text(
           'Settings',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: false,
-        iconTheme: const IconThemeData(color: Colors.black),
+        iconTheme: IconThemeData(color: Theme.of(context).iconTheme.color),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,9 +39,9 @@ class SettingsScreen1 extends StatelessWidget {
             child: TextField(
               decoration: InputDecoration(
                 hintText: 'Search',
-                prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                prefixIcon: Icon(Icons.search, color: Theme.of(context).iconTheme.color),
                 filled: true,
-                fillColor: Colors.grey[200],
+                fillColor: Theme.of(context).inputDecorationTheme.fillColor ?? Theme.of(context).cardColor,
                 contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -50,25 +55,26 @@ class SettingsScreen1 extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: ListTile(
-                leading: CircleAvatar(
-                  radius: 24,
-                  backgroundImage: (SocialCubit.get(context).userModel?.image != null && SocialCubit.get(context).userModel!.image!.isNotEmpty)
-                      ? NetworkImage(SocialCubit.get(context).userModel!.image!)
-                      : AssetImage('assets/images/icon chat.png') as ImageProvider,
-                ),
+                leading: (SocialCubit.get(context).userModel?.image != null && SocialCubit.get(context).userModel!.image!.isNotEmpty)
+                    ? CircleAvatar(
+                        radius: 24,
+                        backgroundImage: NetworkImage(SocialCubit.get(context).userModel!.image!),
+                      )
+                    : CircleAvatar(
+                        radius: 24,
+                        child: Icon(Icons.person),
+                      ),
                 title: Text('Profile Name', style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text('About'),
                 onTap: () {
-                  
-                   Navigator.push(
-                     context,
-                     MaterialPageRoute(builder: (context) => SettingsScreen2()),
-                   );
-                 
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SettingsScreen2()),
+                  );
                 },
               ),
             ),
@@ -76,7 +82,7 @@ class SettingsScreen1 extends StatelessWidget {
           // Settings List
           Expanded(
             child: Container(
-              color: Colors.grey[100],
+              color: Theme.of(context).cardColor,
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
@@ -89,6 +95,7 @@ class SettingsScreen1 extends StatelessWidget {
                         MaterialPageRoute(builder: (context) => PrivacyScreen()),
                       );
                     },
+                    context: context,
                   ),
                   _buildSettingsItem(
                     icon: Icons.chat_bubble_outline,
@@ -99,16 +106,40 @@ class SettingsScreen1 extends StatelessWidget {
                         MaterialPageRoute(builder: (context) => ChatsScreenSettings()),
                       );
                     },
+                    context: context,
                   ),
                   _buildSettingsItem(
                     icon: Icons.notifications_none,
                     text: 'Notifications',
                     onTap: () {},
+                    context: context,
                   ),
                   _buildSettingsItem(
                     icon: Icons.person_add_alt,
                     text: 'Invite a friend',
                     onTap: () {},
+                    context: context,
+                  ),
+                  // زر الوضع الليلي
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ListTile(
+                      leading: Icon(Icons.brightness_6, color: Theme.of(context).iconTheme.color),
+                      title: Text('Night Mode ', style: TextStyle(fontWeight: FontWeight.w500)),
+                      trailing: BlocBuilder<ThemeCubit, ThemeMode>(
+                        builder: (context, themeMode) {
+                          return Switch(
+                            value: themeMode == ThemeMode.dark,
+                            onChanged: (val) {
+                              context.read<ThemeCubit>().toggleTheme();
+                            },
+                          );
+                        },
+                      ),
+                      onTap: () {
+                        context.read<ThemeCubit>().toggleTheme();
+                      },
+                    ),
                   ),
                   // Log out
                   Padding(
@@ -135,13 +166,14 @@ class SettingsScreen1 extends StatelessWidget {
     required IconData icon,
     required String text,
     required VoidCallback onTap,
+    required BuildContext context,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ListTile(
-        leading: Icon(icon, color: Colors.black),
+        leading: Icon(icon, color: Theme.of(context).iconTheme.color),
         title: Text(text, style: TextStyle(fontWeight: FontWeight.w500)),
-        trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
+        trailing: Icon(Icons.arrow_forward_ios, color: Theme.of(context).iconTheme.color, size: 16),
         onTap: onTap,
       ),
     );

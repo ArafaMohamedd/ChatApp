@@ -16,21 +16,40 @@ class StoryCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasStories = segments > 0;
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
         width: radius * 2,
         height: radius * 2,
-        child: CustomPaint(
-          painter: _SegmentedCirclePainter(segments: segments, color: Colors.blue),
-          child: Center(
-            child: CircleAvatar(
-              radius: radius - 6,
-              backgroundImage: NetworkImage(imageUrl),
-              backgroundColor: Colors.white,
-            ),
-          ),
-        ),
+        child: hasStories
+            ? CustomPaint(
+                painter: _SegmentedCirclePainter(segments: segments, color: Colors.blue),
+                child: Center(
+                  child: CircleAvatar(
+                    radius: radius - 6,
+                    backgroundImage: imageUrl.isNotEmpty ? NetworkImage(imageUrl) : null,
+                    backgroundColor: Colors.white,
+                    child: imageUrl.isEmpty ? Icon(Icons.person, size: radius - 6, color: Colors.grey) : null,
+                  ),
+                ),
+              )
+            : Center(
+                child: CircleAvatar(
+                  radius: radius - 6,
+                  backgroundImage: imageUrl.isNotEmpty ? NetworkImage(imageUrl) : null,
+                  backgroundColor: Colors.white,
+                  child: (imageUrl.isNotEmpty)
+                      ? CircleAvatar(
+                          radius: radius - 6,
+                          backgroundImage: NetworkImage(imageUrl),
+                        )
+                      : CircleAvatar(
+                          radius: radius - 6,
+                          child: Icon(Icons.person, size: radius - 10, color: Colors.grey),
+                        ),
+                ),
+              ),
       ),
     );
   }

@@ -12,6 +12,7 @@ class SocialRegisterScreen extends StatelessWidget {
   var nameController = TextEditingController();
   var emailController = TextEditingController();
   var passwordController = TextEditingController();
+  var confirmPasswordController = TextEditingController();
   var phoneController = TextEditingController();
 
 
@@ -134,6 +135,40 @@ class SocialRegisterScreen extends StatelessWidget {
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'Please enter your password';
+                            }
+                            return null;
+                          },
+                        ),
+                        SizedBox(height: 10.0),
+                        
+                        // Confirm Password Field
+                        TextFormField(
+                          controller: confirmPasswordController,
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              icon: Icon(SocialRegisterCubit.get(context).confirmSuffix),
+                              onPressed: () {
+                                SocialRegisterCubit.get(context).changeConfirmPasswordVisibility();
+                              },
+                            ),
+                            labelText: 'Confirm Your Password',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30.0),
+                            ),
+                          ),
+                          onFieldSubmitted: (value) {
+                            if (formKey.currentState?.validate() ?? false) {
+                              // Handle form submission
+                            }
+                          },
+                          obscureText: SocialRegisterCubit.get(context).isConfirmPassword,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please confirm your password';
+                            }
+                            if (value != passwordController.text) {
+                              return 'Passwords do not match';
                             }
                             return null;
                           },

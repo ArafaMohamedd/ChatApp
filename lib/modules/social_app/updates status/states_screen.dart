@@ -8,7 +8,7 @@ import 'dart:io';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
 import 'package:chatnew/modules/social_app/updates status/story_circle.dart';
-import 'package:chatnew/modules/story_view_screen.dart';
+import 'package:chatnew/modules/social_app/updates%20status/story_view_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class StatesScreen extends StatefulWidget {
@@ -108,26 +108,52 @@ class _StatesScreenState extends State<StatesScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(12.0),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        CircleAvatar(
-                          radius: 25,
-                          backgroundImage: (SocialCubit.get(context).userModel?.image != null && SocialCubit.get(context).userModel!.image!.isNotEmpty)
-                              ? NetworkImage(SocialCubit.get(context).userModel!.image!)
-                              : AssetImage('assets/images/icon chat.png') as ImageProvider,
+                        StoryCircle(
+                          imageUrl: SocialCubit.get(context).userModel?.image ?? '',
+                          segments: myStories.length,
+                          radius: 32,
+                          onTap: () async {
+                            if (myStories.isNotEmpty) {
+                              final filteredStories = myStories.where((story) =>
+                                (story['imageUrl'] != null && story['imageUrl'].toString().isNotEmpty) ||
+                                (story['text'] != null && story['text'].toString().isNotEmpty)
+                              ).toList();
+                              final result = await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => StoryViewScreen(
+                                    stories: filteredStories,
+                                    userName: SocialCubit.get(context).userModel?.name ?? '',
+                                    userImage: SocialCubit.get(context).userModel?.image ?? '',
+                                  ),
+                                ),
+                              );
+                              if (!mounted) return;
+                              if (result == true) {
+                                SocialCubit.get(context).getStories();
+                              }
+                            }
+                          },
                         ),
-                        SizedBox(width: 12),
+                        SizedBox(width: 14),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'My Status',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                SocialCubit.get(context).userModel?.name ?? '',
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Tap to add status update',
-                                style: TextStyle(color: Colors.grey[700], fontSize: 14),
+                                myStories.isNotEmpty && myStories.last['timestamp'] != null
+                                    ? (myStories.last['timestamp'] is DateTime
+                                        ? '${myStories.last['timestamp'].hour.toString().padLeft(2, '0')}:${myStories.last['timestamp'].minute.toString().padLeft(2, '0')}'
+                                        : '')
+                                    : 'Tap to add status update',
+                                style: TextStyle(fontSize: 13, color: Colors.grey[700]),
                               ),
                             ],
                           ),
@@ -176,61 +202,6 @@ class _StatesScreenState extends State<StatesScreen> {
                     ),
                   ),
                 ),
-                if (myStories.isNotEmpty) ...[
-                  SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        StoryCircle(
-                          imageUrl: SocialCubit.get(context).userModel?.image ?? '',
-                          segments: myStories.length,
-                          radius: 32,
-                          onTap: () async {
-                            final filteredStories = myStories.where((story) =>
-                              (story['imageUrl'] != null && story['imageUrl'].toString().isNotEmpty) ||
-                              (story['text'] != null && story['text'].toString().isNotEmpty)
-                            ).toList();
-                            final result = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => StoryViewScreen(
-                                  stories: filteredStories,
-                                  userName: SocialCubit.get(context).userModel?.name ?? '',
-                                  userImage: SocialCubit.get(context).userModel?.image ?? '',
-                                ),
-                              ),
-                            );
-                            if (!mounted) return;
-                            if (result == true) {
-                              SocialCubit.get(context).getStories();
-                            }
-                          },
-                        ),
-                        SizedBox(width: 14),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              SocialCubit.get(context).userModel?.name ?? '',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              myStories.last['timestamp'] != null
-                                  ? (myStories.last['timestamp'] is DateTime
-                                      ? '${myStories.last['timestamp'].hour.toString().padLeft(2, '0')}:${myStories.last['timestamp'].minute.toString().padLeft(2, '0')}'
-                                      : '')
-                                  : '',
-                              style: TextStyle(fontSize: 13, color: Colors.grey[700]),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
                 // معاينة الصورة المختارة
                 if (_selectedImagePath != null) ...[
                   SizedBox(height: 20),

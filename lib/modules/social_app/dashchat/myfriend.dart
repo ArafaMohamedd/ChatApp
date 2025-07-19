@@ -2,6 +2,7 @@ import 'package:dash_chat_2/dash_chat_2.dart';
 import 'package:flutter/material.dart';
 import 'chatbot.dart';
 import 'dart:convert';
+import 'package:chatnew/core/utils/constants.dart';
 
 class MyFriend extends StatefulWidget {
   @override
@@ -98,6 +99,18 @@ class _MyFriendState extends State<MyFriend> {
           });
         },
         messages: messages,
+        messageOptions: MessageOptions(
+          currentUserContainerColor: KMainColor,
+        ),
+        inputOptions: InputOptions(
+          sendButtonBuilder: (onSend) => CircleAvatar(
+            backgroundColor: KMainColor,
+            child: IconButton(
+              icon: Icon(Icons.send, color: Colors.white),
+              onPressed: onSend,
+            ),
+          ),
+        ),
       ),
     );
   }

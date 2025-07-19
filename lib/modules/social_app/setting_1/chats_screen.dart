@@ -6,7 +6,7 @@ class ChatsScreenSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -17,7 +17,7 @@ class ChatsScreenSettings extends StatelessWidget {
       body: Column(
         children: [
           _buildItem(context, 'chat theme'),
-          Divider(height: 1, thickness: 1, color: Colors.grey),
+          Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor),
           _buildItem(context, 'Wallpaper'),
         ],
       ),
@@ -26,10 +26,10 @@ class ChatsScreenSettings extends StatelessWidget {
 
   Widget _buildItem(BuildContext context, String title, {VoidCallback? onTap}) {
     return Container(
-      color: Colors.grey[200],
+      color: Theme.of(context).cardColor,
       child: ListTile(
         title: Text(title),
-        trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 16),
+        trailing: Icon(Icons.arrow_forward_ios, color: Theme.of(context).iconTheme.color, size: 16),
         onTap: onTap,
       ),
     );

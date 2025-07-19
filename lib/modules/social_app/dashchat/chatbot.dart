@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 
-const apiKey = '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';
+const apiKey = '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';
 const baseUrl = 'https://openrouter.ai/api/v1/chat/completions';
-const model = 'mistralai/mistral-7b-instruct';
+//const model = 'mistralai/mistral-7b-instruct';
+const model = 'nousresearch/nous-hermes-2-mixtral-8x7b-dpo';
 
 Future<String> askChatbot(List<Map<String, String>> messages) async {
   try {
@@ -14,7 +15,7 @@ Future<String> askChatbot(List<Map<String, String>> messages) async {
       headers: {
         'Authorization': 'Bearer $apiKey',
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://yourdomain.com', // Optional
+        'HTTP-Referer': 'https://arafa.com', // Optional
         'X-Title': 'Test ChatBot' // Optional
       },
       body: jsonEncode({

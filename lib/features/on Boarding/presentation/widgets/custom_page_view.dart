@@ -12,7 +12,7 @@ class CustomPageView extends StatelessWidget {
       children: const [
         PageViewItem(
          image: 'assets/images/on1.png',
-          title: 'Welcome to [App Name]! We\'re \n excited'
+          title: 'Welcome to CHATIFY We\'re \n excited'
               ' to have you. Let\'s get you set\n up in just a few steps.',
         ),
         PageViewItem(

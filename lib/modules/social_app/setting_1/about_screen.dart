@@ -6,7 +6,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -21,15 +21,15 @@ class AboutScreen extends StatelessWidget {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.grey[200],
+                color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Column(
                 children: [
                   _buildItem(context, 'Everyone'),
-                  Divider(height: 1, thickness: 1, color: Colors.grey[400]),
+                  Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor),
                   _buildItem(context, 'Nobody'),
-                  Divider(height: 1, thickness: 1, color: Colors.grey[400]),
+                  Divider(height: 1, thickness: 1, color: Theme.of(context).dividerColor),
                   _buildItem(context, 'Same as last seen'),
                 ],
               ),
@@ -43,7 +43,7 @@ class AboutScreen extends StatelessWidget {
   Widget _buildItem(BuildContext context, String title, {VoidCallback? onTap}) {
     return ListTile(
       title: Text(title),
-      trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 18),
+      trailing: Icon(Icons.arrow_forward_ios, color: Theme.of(context).iconTheme.color, size: 18),
       onTap: onTap,
       contentPadding: EdgeInsets.symmetric(horizontal: 8),
       tileColor: Colors.transparent,

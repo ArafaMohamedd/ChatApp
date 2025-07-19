@@ -1,10 +1,17 @@
 import 'package:chatnew/core/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:quickalert/quickalert.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class ForgetPasswordScreen extends StatelessWidget {
+class ForgetPasswordScreen extends StatefulWidget {
+  @override
+  State<ForgetPasswordScreen> createState() => _ForgetPasswordScreenState();
+}
+
+class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   final TextEditingController emailController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +78,7 @@ class ForgetPasswordScreen extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
+                    onPressed: _isLoading ? null : () async {
                       if (!_formKey.currentState!.validate()) {
                         return;
                       }
@@ -88,9 +95,59 @@ class ForgetPasswordScreen extends StatelessWidget {
                       }
 
                       // Valid input - proceed with password reset
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Reset link sent')),
-                      );
+                      setState(() {
+                        _isLoading = true;
+                      });
+
+                      try {
+                        print('Attempting to send password reset email to: ${emailController.text.trim()}');
+                        
+                        await FirebaseAuth.instance.sendPasswordResetEmail(
+                          email: emailController.text.trim(),
+                        );
+                        
+                        print('Password reset email sent successfully');
+                        
+                        if (mounted) {
+                          QuickAlert.show(
+                            context: context,
+                            type: QuickAlertType.success,
+                            text: 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني\nتحقق من مجلد Spam إذا لم تجد الرسالة',
+                            confirmBtnText: 'حسناً',
+                          );
+                        }
+                      } catch (e) {
+                        print('Error sending password reset email: $e');
+                        
+                        String errorMessage = 'حدث خطأ غير متوقع';
+                        
+                        if (e.toString().contains('user-not-found')) {
+                          errorMessage = 'البريد الإلكتروني غير مسجل في النظام';
+                        } else if (e.toString().contains('invalid-email')) {
+                          errorMessage = 'البريد الإلكتروني غير صحيح';
+                        } else if (e.toString().contains('too-many-requests')) {
+                          errorMessage = 'تم إرسال طلبات كثيرة، حاول مرة أخرى لاحقاً';
+                        } else if (e.toString().contains('network')) {
+                          errorMessage = 'مشكلة في الاتصال بالإنترنت';
+                        } else if (e.toString().contains('app-not-authorized')) {
+                          errorMessage = 'مشكلة في إعدادات التطبيق، تأكد من إعدادات Firebase';
+                        }
+                        
+                        if (mounted) {
+                          QuickAlert.show(
+                            context: context,
+                            type: QuickAlertType.error,
+                            text: errorMessage,
+                            confirmBtnText: 'حسناً',
+                          );
+                        }
+                      } finally {
+                        if (mounted) {
+                          setState(() {
+                            _isLoading = false;
+                          });
+                        }
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 15),
@@ -99,10 +156,19 @@ class ForgetPasswordScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                     ),
-                    child: const Text(
-                      'Send',
-                      style: TextStyle(color: Colors.white, fontSize: 18),
-                    ),
+                    child: _isLoading 
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Send',
+                          style: TextStyle(color: Colors.white, fontSize: 18),
+                        ),
                   ),
                 ),
               ],

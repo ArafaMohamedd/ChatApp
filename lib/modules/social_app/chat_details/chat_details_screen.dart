@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:chatnew/core/utils/constants.dart';
@@ -20,6 +21,9 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import 'package:record/record.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_linkify/flutter_linkify.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:http/http.dart' as http;
 
 
 class ChatDetailsScreen extends StatefulWidget {
@@ -44,6 +48,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
   Duration _recordingDuration = Duration.zero;
   Timer? _recordingTimer;
   String? recordedFilePath;
+  bool _isUploadingImage = false;
 
   void _startTimer() {
     _recordingTimer?.cancel();
@@ -81,9 +86,12 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                       children: [
                         CircleAvatar(
                           radius: 22.0,
-                          backgroundImage: NetworkImage(
-                              widget.userModel.image ?? ''
-                          ),
+                          backgroundImage: (widget.userModel.image != null && widget.userModel.image!.isNotEmpty)
+                              ? NetworkImage(widget.userModel.image!)
+                              : null,
+                          child: (widget.userModel.image == null || widget.userModel.image!.isEmpty)
+                              ? Icon(Icons.person)
+                              : null,
                         ),
                         SizedBox(width: 12.0,),
                         Expanded(
@@ -93,32 +101,6 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                       ],
                     ),
                   ),
-                  actions: [
-                    // Search button
-                    IconButton(
-                      icon: Icon(Icons.search, color: Colors.grey),
-                      onPressed: () {
-                        _showSearchDialog();
-                      },
-                    ),
-                    SizedBox(width: 10),
-                    PopupMenuButton(
-                      onSelected: (e) async {
-                        if (e == 'delete') {
-                          final confirmed = await _showDeleteConfirmationDialog(context);
-                          if (confirmed) {
-                            await _deleteChat(context);
-                          }
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          child: Text('Delete chat'),
-                          value: 'delete',
-                        )
-                      ],
-                    )
-                  ],
                 ),
                 body: ConditionalBuilder(
                   condition: SocialCubit.get(context).messages.length > 0,
@@ -299,20 +281,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (model.localImagePath != null && model.localImagePath!.isNotEmpty)
-              GestureDetector(
-                onTap: ()=> _showFullScreenImage(context, model.localImagePath!),
-                child: Container(
-                    width: 200,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      image: DecorationImage(
-                        image: FileImage(File(model.localImagePath!)),
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                ),
-              ),
+              _buildLocalImage(model.localImagePath!),
             if (model.attachments != null && model.attachments!.isNotEmpty)
               for (String attachment in model.attachments!)
                 if (attachment.contains('chat_images'))
@@ -335,7 +304,14 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   ),
             if (model.voiceMessageUrl != null) _buildVoiceMessageWidget(model),
             if (model.text != null && model.text!.isNotEmpty)
-              Text(model.text!, style: TextStyle(color: Colors.white)),
+              Linkify(
+                onOpen: (link) async {
+                  await onLinkTapWithSafety(context, link.url);
+                },
+                text: model.text!,
+                style: TextStyle(color: Colors.white),
+                linkStyle: TextStyle(color: Colors.blue, decoration: TextDecoration.underline),
+              ),
             SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -390,20 +366,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (model.localImagePath != null && model.localImagePath!.isNotEmpty)
-              GestureDetector(
-                onTap: () => _showFullScreenImage(context, model.localImagePath!),
-                child: Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    image: DecorationImage(
-                      image: FileImage(File(model.localImagePath!)),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
+              _buildLocalImage(model.localImagePath!),
             if (model.attachments != null && model.attachments!.isNotEmpty)
               for (String attachment in model.attachments!)
                 if (attachment.contains('chat_images'))
@@ -426,7 +389,14 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   ),
             if (model.voiceMessageUrl != null) _buildVoiceMessageWidget(model),
             if (model.text != null && model.text!.isNotEmpty)
-              Text(model.text!, style: TextStyle(color: Colors.white)),
+              Linkify(
+                onOpen: (link) async {
+                  await onLinkTapWithSafety(context, link.url);
+                },
+                text: model.text!,
+                style: TextStyle(color: Colors.white),
+                linkStyle: TextStyle(color: Colors.blue, decoration: TextDecoration.underline),
+              ),
             SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -844,67 +814,60 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
             ),
             SizedBox(height: 10.0),
             InkWell(
-              onTap: () async {
+              onTap: _isUploadingImage ? null : () async {
                 if (_imagePath != null) {
-                  // Show loading indicator
+                  setState(() => _isUploadingImage = true);
                   showDialog(
                     context: context,
                     barrierDismissible: false,
                     builder: (context) => Center(child: CircularProgressIndicator()),
                   );
-                  
                   try {
-                    // Upload image to Firebase Storage
                     final imageUrl = await uploadImage(_imagePath!);
-                    
-                    // Close loading dialog
                     Navigator.pop(context);
-                    
-                    // Send message with image URL
                     SocialCubit.get(context).sendMessage(
                       receiverId: widget.userModel.uId!,
                       dataTime: DateTime.now().toString(),
-                      text: '', // Optional caption
-                      imagePath: _imagePath, // Keep local path for immediate display
-                      attachments: [imageUrl], // Add URL to attachments
+                      text: '',
+                      imagePath: _imagePath,
+                      attachments: [imageUrl],
                     );
-                    
-                    // Clear image path
                     setState(() {
+                      _isUploadingImage = false;
                       _imagePath = null;
+                      _showImagePreview = false;
                     });
-                    
                     Navigator.pop(context);
                   } catch (e) {
-                    // Close loading dialog
                     Navigator.pop(context);
-                    
-                    // Show error
+                    setState(() => _isUploadingImage = false);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text('Failed to upload image: $e')),
                     );
                   }
                 }
               },
-              child: Container(
-                margin: EdgeInsets.symmetric(horizontal: 30),
-                height: 50,
-                width: MediaQuery.of(context).size.width,
-                decoration: BoxDecoration(
-                  color: KMainColor,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Center(
-                  child: Text(
-                    'Send',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+              child: _isUploadingImage
+                  ? CircularProgressIndicator(color: Colors.white)
+                  : Container(
+                      margin: EdgeInsets.symmetric(horizontal: 30),
+                      height: 50,
+                      width: MediaQuery.of(context).size.width,
+                      decoration: BoxDecoration(
+                        color: KMainColor,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Send',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
             ),
           ],
         ),
@@ -1512,6 +1475,106 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLocalImage(String? path) {
+    if (path == null || path.isEmpty) return SizedBox.shrink();
+    final file = File(path);
+    if (file.existsSync()) {
+      return GestureDetector(
+        onTap: () => _showFullScreenImage(context, path),
+        child: Container(
+          width: 200,
+          height: 200,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            image: DecorationImage(
+              image: FileImage(file),
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      );
+    } else {
+      return Container(
+        width: 200,
+        height: 200,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Colors.grey[300],
+        ),
+        child: Icon(Icons.broken_image, size: 48, color: Colors.grey),
+      );
+    }
+  }
+
+  // دالة فحص أمان الرابط باستخدام Google Safe Browsing
+  Future<bool> isUrlSafe(String url) async {
+    if (!url.startsWith('http')) {
+      url = 'https://$url';
+    }
+    const apiKey = 'AIzaSyBoiLK8JZC1y-57_ApSLGPPTI2QtpjHzOI';
+    final apiUrl = 'https://safebrowsing.googleapis.com/v4/threatMatches:find?key=$apiKey';
+    final body = {
+      "client": {"clientId": "yourcompanyname", "clientVersion": "1.5.2"},
+      "threatInfo": {
+        "threatTypes": ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE", "POTENTIALLY_HARMFUL_APPLICATION"],
+        "platformTypes": ["ANY_PLATFORM"],
+        "threatEntryTypes": ["URL"],
+        "threatEntries": [
+          {"url": url}
+        ]
+      }
+    };
+    final response = await http.post(
+      Uri.parse(apiUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
+    print('Status code: ${response.statusCode}');
+    print('Safe Browsing response: ${response.body}');
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['matches'] == null;
+    }
+    return false;
+  }
+
+  Future<void> onLinkTapWithSafety(BuildContext context, String url) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Center(child: CircularProgressIndicator()),
+    );
+    bool safe = await isUrlSafe(url);
+    Navigator.pop(context); // إغلاق الـ loading
+
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(safe ? 'الرابط آمن' : '⚠️ الرابط غير آمن!'),
+        content: Text(safe
+            ? 'هل تريد فتح الرابط؟'
+            : 'الرابط قد يكون ضارًا أو مشبوهًا. هل تريد المتابعة على مسؤوليتك؟'),
+        actions: [
+          TextButton(
+            child: Text('إلغاء'),
+            onPressed: () => Navigator.pop(context),
+          ),
+          TextButton(
+            child: Text('فتح'),
+            onPressed: () async {
+              Navigator.pop(context);
+              final uri = Uri.parse(url);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
           ),
         ],
       ),

@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:chatnew/core/utils/constants.dart';
+import 'package:chatnew/core/utils/cashe_helper.dart';
 
 class SocialRegisterCubit extends Cubit<SocialRegisterStates> {
   SocialRegisterCubit() : super(SocialRegisterInitialState());
@@ -26,6 +28,8 @@ class SocialRegisterCubit extends Cubit<SocialRegisterStates> {
     ).then((value) {
       print(value.user!.email);
       print(value.user!.uid);
+      CasheHelper.saveData(key: 'uId', value: value.user!.uid);
+      uId = value.user!.uid;
       userCreate(
           uId: value.user!.uid,
           phone: phone,
@@ -54,7 +58,7 @@ class SocialRegisterCubit extends Cubit<SocialRegisterStates> {
       uId: uId,
       bio: 'Write your bio...',
       cover: 'https://img.freepik.com/premium-vector/vector-ramadan-kareem-lantern-hanging-chains-composition_694085-192.jpg?w=1380',
-      image: 'https://m.media-amazon.com/images/I/51q4sgCtasL.jpg',
+      image: '',
       isEmailVerified: false,
     );
 
