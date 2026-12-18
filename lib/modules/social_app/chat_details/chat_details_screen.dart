@@ -1518,7 +1518,8 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
     if (!url.startsWith('http')) {
       url = 'https://$url';
     }
-    const apiKey = 'AIzaSyBoiLK8JZC1y-57_ApSLGPPTI2QtpjHzOI';
+    // Read at build time: flutter run --dart-define=SAFE_BROWSING_API_KEY=your_key
+    const apiKey = String.fromEnvironment('SAFE_BROWSING_API_KEY');
     final apiUrl = 'https://safebrowsing.googleapis.com/v4/threatMatches:find?key=$apiKey';
     final body = {
       "client": {"clientId": "yourcompanyname", "clientVersion": "1.5.2"},
