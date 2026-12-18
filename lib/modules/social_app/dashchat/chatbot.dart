@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 
-const apiKey = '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';
+// Read at build time: flutter run --dart-define=OPENROUTER_API_KEY=your_key
+const apiKey = String.fromEnvironment('OPENROUTER_API_KEY');
 const baseUrl = 'https://openrouter.ai/api/v1/chat/completions';
 //const model = 'mistralai/mistral-7b-instruct';
 const model = 'nousresearch/nous-hermes-2-mixtral-8x7b-dpo';
