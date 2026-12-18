@@ -1,8 +1,36 @@
 # Chatify
 
-Chatify is a social chat app built with Flutter and Firebase. It supports real-time one-to-one conversations, stories and status updates, and account and profile features. AI assistance and translation are available from within the app's chat experience.
+Chatify is a Flutter chat app for everyday messaging. You sign up with an email, talk one to one in real time, post stories that your friends see in their status bar, and bring an AI assistant into the conversation when you want help writing or translating a message. Everything syncs live through Firebase, so the same chats and stories show up on every device the user signs in on.
 
-## Screenshots
+## What it does
+
+- Email and password sign-up and sign-in, with a password reset flow
+- Real-time one-to-one messaging with text, photos and recorded voice notes
+- Link previews in chat, with a Google Safe Browsing check on the link before it opens
+- Stories and status updates, with a full-screen viewer for each story
+- Profile editing, including a profile photo
+- Settings and privacy screens, with light and dark themes
+- An AI assistant chat that answers inside the app
+- An in-chat translation screen
+
+## Built with
+
+- Flutter and Dart (Dart SDK 3.2 and up)
+- Firebase: `firebase_core`, `firebase_auth`, `cloud_firestore` and `firebase_storage`
+- BLoC and Cubit through `flutter_bloc` and `bloc`, with `shared_preferences` for local caching
+- `dash_chat_2` for the assistant chat UI, and `http` for the OpenRouter and Safe Browsing calls
+- `record`, `audioplayers` and `audio_waveforms` for voice messages, `image_picker` and `file_picker` for attachments
+- `flutter_linkify`, `url_launcher`, `quickalert`, `showcaseview`, `permission_handler`, `path_provider`, `fluttertoast` and `uuid`
+
+The code is split into `lib/core` for shared utilities and theming, `lib/features` for onboarding, `lib/layout` for the main shell and its Cubit, `lib/models` for the user, message and story models, and `lib/modules` for the auth, chat, status, profile, settings, assistant and translation screens.
+
+## My role
+
+This is my graduation project. I built the app end to end: the screen flow, the Firestore data model behind users, chats, messages and stories, the Cubit state layer, and the assistant and translation features.
+
+## Inside the app
+
+A walk through the main flow: signing in, the chat list, a conversation with a link preview, the translation screen, statuses in both themes, settings, and profile editing.
 
 |  |  |  |
 |:--:|:--:|:--:|
@@ -11,40 +39,12 @@ Chatify is a social chat app built with Flutter and Firebase. It supports real-t
 | <img src="screenshots/07-settings-dark.jpg" width="200" alt="Settings, dark"><br>**Settings, dark** | <img src="screenshots/08-settings-light.jpg" width="200" alt="Settings, light"><br>**Settings, light** | <img src="screenshots/09-logout.jpg" width="200" alt="Log out dialog"><br>**Log out dialog** |
 | <img src="screenshots/10-privacy.jpg" width="200" alt="Privacy"><br>**Privacy** | <img src="screenshots/11-edit-profile.jpg" width="200" alt="Edit profile"><br>**Edit profile** |
 
-## Features
+## Running it
 
-- Email and password sign-up and sign-in, with password reset
-- Real-time one-to-one messaging
-- Stories and status updates
-- Profile editing, including a profile photo
-- Privacy and settings screens
-- An AI assistant in chat
-- An in-chat translation screen
-
-## Tech stack
-
-- Flutter and Dart
-- Firebase Core for app initialization
-- Firebase Authentication for account flows
-- Cloud Firestore for app data and real-time chat updates
-- Firebase Storage for uploaded images
-- `flutter_bloc` and `bloc` for BLoC/Cubit state management
-- `shared_preferences` for local persistence
-- `image_picker` for selecting images
-- `http` for network requests
-
-## Project structure
-
-- `lib/main.dart` initializes the app and Firebase.
-- `lib/core/` contains shared utilities, widgets, and networking code.
-- `lib/features/` contains onboarding screens.
-- `lib/layout/` contains the main social app layout and its state management.
-- `lib/models/social_app/` contains user, message, and story models.
-- `lib/modules/social_app/` contains the app's authentication, chat, status, profile, settings, AI, and translation screens.
-- `assets/` contains app images and fonts.
-- `pubspec.yaml` declares the Flutter package dependencies and app assets.
-
-## Running the app
+```bash
+flutter pub get
+flutter run
+```
 
 The AI assistant and the link-safety check need API keys, and they are **not**
 stored in the source. Pass them at build time:
